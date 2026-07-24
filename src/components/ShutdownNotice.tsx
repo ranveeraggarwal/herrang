@@ -21,9 +21,9 @@ export function ShutdownNotice() {
           are the place to look.
         </p>
         <p>
-          This was built with a lot of help: friends who beta-tested it,
-          called mid-social for a correction, and told everyone they knew
-          about it, and a fair amount of AI assistance along the way. If you
+          This was built with a lot of help. Hanna beta-tested it, told everyone 
+          she knew about it, and called me mid-social when something needed 
+          fixing. There was also a fair amount of AI assistance along the way. If you
           want to peek into what went into it, take a look at{' '}
           <a
             href="https://github.com/ranveeraggarwal/herrang"
@@ -39,7 +39,7 @@ export function ShutdownNotice() {
         <p>See you on the dance floor.</p>
         <p>
           -{' '}
-            Ranveer & Hanna
+            Ranveer
         </p>
       </div>
     </main>
