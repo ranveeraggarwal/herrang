@@ -31,6 +31,7 @@ import { SettingsSheet, type ThemePref } from './SettingsSheet';
 import { InstallToast } from './InstallToast';
 import { PepTalk } from './PepTalk';
 import { ShimSham, useShimShamLongPress } from './shenanigans';
+import { ShutdownNotice } from './ShutdownNotice';
 import { LiveDot } from './bits';
 
 type View = 'today' | 'tonight' | 'nextday';
@@ -218,6 +219,13 @@ export function HerrangApp({ data }: { data: HerrangData }) {
     setThemePref(t);
     writeJson(THEME_KEY, t);
   };
+
+  // Camp's over — from SHUTDOWN_AT (time.ts) the whole app is the notice.
+  // clock is null until mount, so the static build (pre-shutdown) still
+  // ships the normal app; the client swaps to the notice once it ticks past.
+  if (clock?.shutdown) {
+    return <ShutdownNotice />;
+  }
 
   return (
     <div className="flex min-h-dvh w-full flex-col">

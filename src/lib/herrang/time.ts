@@ -25,6 +25,17 @@ const DAY_START = toMinutes('08:00'); // classes begin
 const DAY_END = toMinutes('19:10'); // last class ends → party mode
 const NIGHT_END = toMinutes('04:00'); // party over → the weird hours
 
+// The project's own last call: once camp is over, the app itself stops.
+// From this moment the whole site becomes the shutdown notice — not tied to
+// the poster timeline (that's for reasoning about a single camp day), just a
+// plain device-local wall-clock cutoff, same "device time = Europe/Stockholm"
+// assumption as everything else here.
+const SHUTDOWN_AT = new Date(2026, 6, 25, 8, 0, 0);
+
+export function isPastShutdown(now: Date): boolean {
+  return now >= SHUTDOWN_AT;
+}
+
 /**
  * Poster-timeline minutes for an "HH:MM" printed on a poster: times before
  * 08:00 belong to the poster's night and land past midnight (+24h).
@@ -44,6 +55,8 @@ export interface ClockState {
   /** Now, on the poster timeline of `posterDate`. */
   posterMinutes: number;
   mode: Mode;
+  /** True once the app itself has passed its shutdown moment (see SHUTDOWN_AT). */
+  shutdown: boolean;
 }
 
 export function modeFor(minutes: number): Mode {
@@ -63,6 +76,7 @@ export function clockStateFor(now: Date): ClockState {
     posterDate: beforeDayStart ? addDays(dateISO, -1) : dateISO,
     posterMinutes: beforeDayStart ? minutes + 24 * 60 : minutes,
     mode: modeFor(minutes),
+    shutdown: isPastShutdown(now),
   };
 }
 
