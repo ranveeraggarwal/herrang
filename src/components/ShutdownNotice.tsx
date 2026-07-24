@@ -16,7 +16,7 @@ export function ShutdownNotice() {
           where creative expressions of all forms are appreciated.
         </p>
         <p>
-          For everything official — schedules, changes, announcements — the
+          For everything official - schedules, changes, announcements - the
           camp&apos;s website, social media and the notice boards around camp
           are the place to look.
         </p>
@@ -33,15 +33,13 @@ export function ShutdownNotice() {
           >
             github.com/ranveeraggarwal/herrang
           </a>{' '}
-          — the code is free, open source, and MIT licensed for anyone to
+          - the code is free, open source, and MIT licensed for anyone to
           use.
         </p>
         <p>See you on the dance floor.</p>
         <p>
-          —{' '}
-          <a href="mailto:ranveer@walagran.com" className="underline">
-            Ranveer
-          </a>
+          -{' '}
+            Ranveer & Hanna
         </p>
       </div>
     </main>
