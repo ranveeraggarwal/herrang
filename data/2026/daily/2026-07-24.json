@@ -12,7 +12,7 @@
     {"title": "Collab DJ", "venues": ["fh"], "start": "04:00", "end": "05:00", "openEnd": true, "kind": "dj"},
     {"title": "DJ Nii", "venues": ["db"], "start": "21:00", "end": "23:00", "kind": "dj"},
     {"title": "Siberian Palladites", "venues": ["db"], "start": "23:00", "end": "01:30", "kind": "show", "detail": "Band break: DJ Nii"},
-    {"title": "DJ Roo", "venues": ["db"], "start": "01:30", "end": "03:00", "kind": "dj"},
+    {"title": "DJ Roo", "venues": ["db"], "start": "01:30", "end": "03:30", "kind": "dj"},
     {"title": "DJ Yulai", "venues": ["db"], "start": "03:30", "end": "05:00", "openEnd": true, "kind": "dj"},
     {"title": "DJ Sam", "venues": ["lb"], "start": "23:00", "end": "01:00", "kind": "dj", "detail": "Swing-Latin jazz"},
     {"title": "DJ Gabs", "venues": ["lb"], "start": "01:00", "end": "02:00", "kind": "dj", "detail": "Latin jazz"},
