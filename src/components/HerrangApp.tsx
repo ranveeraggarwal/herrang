@@ -9,6 +9,7 @@ import type { HerrangData } from '@/lib/herrang/types';
 import {
   clockStateFor,
   isNightGround,
+  parseLocalDateTime,
   toPosterMinutes,
   type ClockState,
 } from '@/lib/herrang/time';
@@ -81,6 +82,7 @@ export function HerrangApp({ data }: { data: HerrangData }) {
   const [manualView, setManualView] = useState<View | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [pepTalkOpen, setPepTalkOpen] = useState(false);
+  const [embedded, setEmbedded] = useState(false);
 
   // Shenanigans (see shenanigans.tsx): the Shim Sham long-press only arms
   // during party hours.
@@ -89,13 +91,58 @@ export function HerrangApp({ data }: { data: HerrangData }) {
   );
 
   useEffect(() => {
-    const tick = () => setClock(clockStateFor(new Date()));
-    tick();
-    const id = setInterval(tick, 30_000);
-    return () => clearInterval(id);
+    const params = new URLSearchParams(window.location.search);
+    const isEmbedded = params.get('embed') === '1';
+    setEmbedded(isEmbedded);
+
+    const initialAt = params.get('at');
+    const parsedInitial = initialAt ? parseLocalDateTime(initialAt) : null;
+
+    let intervalId: ReturnType<typeof setInterval> | null = null;
+    const stopLiveClock = () => {
+      if (intervalId !== null) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+    };
+
+    if (parsedInitial) {
+      setClock(clockStateFor(parsedInitial));
+    } else {
+      const tick = () => setClock(clockStateFor(new Date()));
+      tick();
+      intervalId = setInterval(tick, 30_000);
+    }
+
+    if (!isEmbedded) {
+      return () => stopLiveClock();
+    }
+
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      const msg = event.data;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type !== 'herrang:set-time' || typeof msg.at !== 'string') return;
+      const parsed = parseLocalDateTime(msg.at);
+      if (!parsed) return;
+      stopLiveClock();
+      setClock(clockStateFor(parsed));
+      if (msg.resetView === true) {
+        setManualView(null);
+      }
+    };
+
+    window.addEventListener('message', onMessage);
+    window.parent.postMessage({ type: 'herrang:ready' }, window.location.origin);
+
+    return () => {
+      stopLiveClock();
+      window.removeEventListener('message', onMessage);
+    };
   }, []);
 
   useEffect(() => {
+    const isEmbedded = new URLSearchParams(window.location.search).get('embed') === '1';
     let stored = readJson<WeekSelections | null>(TRACKS_KEY, null);
     if (stored === null) {
       // Migrate a v1 selection: it could only ever have described week 2.
@@ -104,7 +151,11 @@ export function HerrangApp({ data }: { data: HerrangData }) {
       if (legacy !== null) writeJson(TRACKS_KEY, stored);
     }
     setSelections(stored);
-    setThemePref(readJson<ThemePref>(THEME_KEY, 'auto'));
+    // In embed mode, keep themePref on 'auto' so a saved localStorage override
+    // doesn't break scrubbing across day/night (in-session toggles still work).
+    if (!isEmbedded) {
+      setThemePref(readJson<ThemePref>(THEME_KEY, 'auto'));
+    }
   }, []);
 
   // The week in force follows the calendar date — the flip happens at
@@ -124,16 +175,17 @@ export function HerrangApp({ data }: { data: HerrangData }) {
   // again when the camp rolls into a new week: new week, new audition, new
   // groups — last week's pick is honestly stale. Day mode only: the week
   // flips at midnight, and nobody at the Friday party needs a track picker
-  // popping up at 00:00 — it can wait for daylight.
+  // popping up at 00:00 — it can wait for daylight. Suppressed when embedded
+  // so time-machine scrubbing doesn't pop a modal over the preview.
   useEffect(() => {
-    if (!clock || clock.mode !== 'day' || selections === null) return;
+    if (embedded || !clock || clock.mode !== 'day' || selections === null) return;
     if (week.tracks.length > 0 && selections[week.week] === undefined) {
       setSettingsOpen(true);
     }
     // Deliberately not keyed on `selections`: dismissing the sheet without
     // picking shouldn't re-open it until the next visit (or the next week).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [clock === null, clock?.mode, selections === null, week.week]);
+  }, [embedded, clock === null, clock?.mode, selections === null, week.week]);
 
   // The ground follows the clock (night 20:00–08:00) unless overridden.
   useEffect(() => {
@@ -217,14 +269,14 @@ export function HerrangApp({ data }: { data: HerrangData }) {
   };
   const saveTheme = (t: ThemePref) => {
     setThemePref(t);
-    writeJson(THEME_KEY, t);
+    if (!embedded) writeJson(THEME_KEY, t);
   };
 
   // Camp's over — from SHUTDOWN_AT (time.ts) the whole app is the notice.
   // clock is null until mount, so the static build (pre-shutdown) still
   // ships the normal app; the client swaps to the notice once it ticks past.
   if (clock?.shutdown) {
-    return <ShutdownNotice />;
+    return <ShutdownNotice embedded={embedded} />;
   }
 
   return (
@@ -378,7 +430,7 @@ export function HerrangApp({ data }: { data: HerrangData }) {
         trackIds={trackIds}
       />
 
-      <InstallToast />
+      {!embedded && <InstallToast />}
 
       {pepTalkOpen && clock && (
         <PepTalk mode={clock.mode} onClose={() => setPepTalkOpen(false)} />
