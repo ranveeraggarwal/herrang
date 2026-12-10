@@ -58,11 +58,14 @@ export default function RootLayout({
     >
       <head>
         {/* Decide the ground before first paint. Auto rule: night 20:00–08:00,
-            manual override in localStorage wins. Mirrors src/lib/herrang/time.ts. */}
+            manual override in localStorage wins (except in ?embed=1, which
+            defaults to auto so scrubbing crosses day/night cleanly). Respects
+            ?at=YYYY-MM-DDTHH:MM so time-travel previews don't flash the wrong
+            ground before hydration. Mirrors src/lib/herrang/time.ts. */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){try{var p=localStorage.getItem('herrang.theme.v1');var h=new Date().getHours();var n=p==='\"night\"'||(p!=='\"day\"'&&(h>=20||h<8));document.documentElement.setAttribute('data-hg',n?'night':'day')}catch(e){document.documentElement.setAttribute('data-hg','day')}})()",
+              "(function(){try{var s=new URLSearchParams(location.search);var e=s.get('embed')==='1';var a=s.get('at');var m=a&&/^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})$/.exec(a);var h=m&&+m[4]<24&&+m[5]<60?+m[4]:new Date().getHours();var p=e?null:localStorage.getItem('herrang.theme.v1');var n=p==='\"night\"'||(p!=='\"day\"'&&(h>=20||h<8));document.documentElement.setAttribute('data-hg',n?'night':'day')}catch(e){document.documentElement.setAttribute('data-hg','day')}})()",
           }}
         />
       </head>

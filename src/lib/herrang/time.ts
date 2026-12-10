@@ -30,10 +30,40 @@ const NIGHT_END = toMinutes('04:00'); // party over → the weird hours
 // the poster timeline (that's for reasoning about a single camp day), just a
 // plain device-local wall-clock cutoff, same "device time = Europe/Stockholm"
 // assumption as everything else here.
-const SHUTDOWN_AT = new Date(2026, 6, 25, 8, 0, 0);
+export const SHUTDOWN_AT = new Date(2026, 6, 25, 8, 0, 0);
 
 export function isPastShutdown(now: Date): boolean {
   return now >= SHUTDOWN_AT;
+}
+
+const LOCAL_DATETIME_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
+
+/**
+ * Strictly parse "YYYY-MM-DDTHH:MM" into a device-local Date (no UTC/DST
+ * drift, matching TIME.md's "device time = Europe/Stockholm" assumption).
+ * Rejects out-of-range fields and rolled-over calendar dates (e.g. Feb 30).
+ */
+export function parseLocalDateTime(at: string): Date | null {
+  const m = LOCAL_DATETIME_RE.exec(at);
+  if (!m) return null;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  const hour = Number(m[4]);
+  const minute = Number(m[5]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+  const d = new Date(year, month - 1, day, hour, minute, 0, 0);
+  if (
+    d.getFullYear() !== year ||
+    d.getMonth() !== month - 1 ||
+    d.getDate() !== day ||
+    d.getHours() !== hour ||
+    d.getMinutes() !== minute
+  ) {
+    return null;
+  }
+  return d;
 }
 
 /**

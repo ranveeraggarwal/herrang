@@ -1,7 +1,9 @@
 // The last poster. Once time.ts says we're past SHUTDOWN_AT, this replaces
 // the entire app — no nav, no tabs, no footer. Camp's over.
 
-export function ShutdownNotice() {
+import Link from 'next/link';
+
+export function ShutdownNotice({ embedded = false }: { embedded?: boolean }) {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col items-start justify-center px-4 pb-16">
       <h1 className="hg-display text-[clamp(1.7rem,7.5vw,2.6rem)]">
@@ -42,6 +44,28 @@ export function ShutdownNotice() {
             Ranveer
         </p>
       </div>
+
+      {!embedded && (
+        <div
+          className="mt-8 w-full pt-6"
+          style={{ borderTop: '1px solid var(--hg-line)' }}
+        >
+          <p className="text-sm" style={{ color: 'var(--hg-soft)' }}>
+            Miss it already? Scrub back through all two weeks of 2026 — classes,
+            DJs, 2am jams and all.
+          </p>
+          <Link
+            href="/time-machine"
+            className="hg-display mt-3 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm"
+            style={{
+              background: 'var(--hg-ink)',
+              color: 'var(--hg-ground)',
+            }}
+          >
+            Time Machine
+          </Link>
+        </div>
+      )}
     </main>
   );
 }
